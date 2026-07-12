@@ -1519,19 +1519,25 @@
         function addDays(dateStr, days) {
             var d = new Date(dateStr + 'T00:00:00');
             d.setDate(d.getDate() + days);
-            return d.toISOString().slice(0, 10);
+            return toLocalDateStr(d);
         }
 
         function addMonths(dateStr, months) {
             var d = new Date(dateStr + 'T00:00:00');
             d.setMonth(d.getMonth() + months);
-            return d.toISOString().slice(0, 10);
+            return toLocalDateStr(d);
+        }
+
+        function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+        function toLocalDateStr(d) {
+            return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
         }
 
         function getDateKey(date) {
             var d = new Date(date);
             d.setHours(0, 0, 0, 0);
-            return d.toISOString().slice(0, 10);
+            return toLocalDateStr(d);
         }
 
         function getTodayKey() {
@@ -1718,7 +1724,7 @@
             // 本月完成数
             var now = new Date();
             var monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-            var monthStartKey = monthStart.toISOString().slice(0, 10);
+            var monthStartKey = toLocalDateStr(monthStart);
             var monthDone = todos.filter(function(t) {
                 return t.done && t.completedAt && t.completedAt >= monthStartKey;
             }).length;
@@ -1741,7 +1747,7 @@
             for (var i = 0; i < 365; i++) {
                 var d = new Date(today);
                 d.setDate(d.getDate() - i);
-                var key = d.toISOString().slice(0, 10);
+                var key = toLocalDateStr(d);
                 var rate = getCompletionRateForDate(key);
                 // 有任务且完成率 >= 50% 算打卡成功，或者今天有任务
                 if (i === 0) {
@@ -1794,7 +1800,7 @@
             // 本月
             for (var d = 1; d <= daysInMonth; d++) {
                 var dateObj = new Date(calYear, calMonth, d);
-                var key = dateObj.toISOString().slice(0, 10);
+                var key = toLocalDateStr(dateObj);
                 var rate = getCompletionRateForDate(key);
                 var isToday = (key === todayKey);
 
@@ -1948,7 +1954,7 @@
             var maxRate = 1;
 
             var data = weekDays.map(function(d) {
-                var key = d.toISOString().slice(0, 10);
+                var key = toLocalDateStr(d);
                 var rate = getCompletionRateForDate(key);
                 if (rate === -1) return 0;
                 if (rate > maxRate) maxRate = rate;
@@ -1960,7 +1966,7 @@
                 var rate = data[idx];
                 var pct = Math.round(rate * 100);
                 var height = rate === 0 ? 2 : Math.max(4, (rate / maxRate) * 70);
-                var isToday = (d.toISOString().slice(0, 10) === getTodayKey());
+                var isToday = (toLocalDateStr(d) === getTodayKey());
                 var barColor = isToday ? '#007aff' : (rate > 0.7 ? '#34c759' : (rate > 0.3 ? '#ff9500' : '#ff6b6b'));
                 if (rate === 0) barColor = '#e0e0e0';
                 html += '<div class="chart-bar-wrap">';
