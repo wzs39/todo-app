@@ -2,7 +2,11 @@
 <html lang="zh" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#f0f2f5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <title>全能待办 · 统计增强</title>
     <style>
         /* ===== 基础样式 ===== */
@@ -15,9 +19,14 @@
         body {
             font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
             background: #f0f2f5;
-            padding: 16px 12px 80px;
+            padding: 12px 10px calc(80px + env(safe-area-inset-bottom, 0px));
             transition: background 0.4s;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: none;
         }
+        html { height: -webkit-fill-available; }
         [data-theme="dark"] body {
             background: #121212;
             color: #f0f2f5;
@@ -27,8 +36,8 @@
             margin: 0 auto;
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(12px);
-            border-radius: 36px;
-            padding: 20px 16px 24px;
+            border-radius: 28px;
+            padding: 16px 14px 20px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.5);
             transition: background 0.4s;
@@ -46,7 +55,7 @@
             margin-bottom: 6px;
         }
         .header h1 {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -59,10 +68,12 @@
         .header h1 span {
             background: #007aff;
             color: white;
-            font-size: 13px;
-            padding: 0 12px;
+            font-size: 12px;
+            padding: 0 10px;
             border-radius: 30px;
-            line-height: 24px;
+            line-height: 22px;
+            min-width: 24px;
+            text-align: center;
         }
         [data-theme="dark"] .header h1 span {
             background: #0a84ff;
@@ -70,12 +81,16 @@
         .theme-toggle {
             background: #f1f4f9;
             border: none;
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             border-radius: 30px;
-            font-size: 20px;
+            font-size: 22px;
             cursor: pointer;
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
         .theme-toggle:active {
             transform: scale(0.85);
@@ -101,7 +116,8 @@
             flex-wrap: nowrap;
         }
         .category-filter button {
-            padding: 6px 16px;
+            padding: 8px 16px;
+            min-height: 36px;
             border-radius: 30px;
             border: none;
             font-size: 13px;
@@ -111,6 +127,7 @@
             color: #6c6f7e;
             flex-shrink: 0;
             transition: background 0.2s, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-touch-callout: none;
         }
         .category-filter button:active {
             transform: scale(0.92);
@@ -156,6 +173,8 @@
             background: white;
             color: #1c1e24;
             transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
         }
         .input-area input:focus {
             border-color: #007aff;
@@ -174,6 +193,12 @@
             font-size: 14px;
             outline: none;
             color: #1c1e24;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236c6f7e' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
         }
         [data-theme="dark"] .input-area select {
             background: #26262b;
@@ -181,7 +206,8 @@
             color: #f0f2f5;
         }
         .input-area .add-btn {
-            padding: 0 20px;
+            padding: 0 22px;
+            min-height: 48px;
             background: #007aff;
             border: none;
             border-radius: 20px;
@@ -215,7 +241,8 @@
         }
         .filter-bar button {
             flex: 1;
-            padding: 8px 0;
+            padding: 10px 0;
+            min-height: 40px;
             border: none;
             border-radius: 30px;
             font-size: 13px;
@@ -242,9 +269,10 @@
         .todo-list {
             list-style: none;
             margin-bottom: 14px;
-            max-height: 40vh;
+            max-height: 45vh;
             overflow-y: auto;
             padding-right: 2px;
+            -webkit-overflow-scrolling: touch;
         }
         .todo-list::-webkit-scrollbar {
             width: 3px;
@@ -258,12 +286,14 @@
             align-items: center;
             gap: 10px;
             background: white;
-            padding: 12px 12px 12px 16px;
+            padding: 14px 12px 14px 16px;
             border-radius: 16px;
             margin-bottom: 8px;
             border: 1px solid rgba(0, 0, 0, 0.02);
             transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
             transform-origin: center;
+            user-select: none;
+            -webkit-user-select: none;
         }
         .todo-item:active {
             transform: scale(0.97);
@@ -289,8 +319,9 @@
             background: rgba(255, 59, 48, 0.12);
         }
         .todo-check {
-            width: 24px;
-            height: 24px;
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
             border-radius: 50%;
             border: 2.5px solid #d4d8e2;
             background: white;
@@ -338,7 +369,7 @@
             gap: 3px;
         }
         .todo-text {
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 500;
             color: #1c1e24;
             word-break: break-word;
@@ -346,6 +377,8 @@
             transition: color 0.2s, text-decoration-color 0.3s;
             text-decoration: none;
             text-decoration-color: transparent;
+            padding: 4px 0;
+            line-height: 1.4;
         }
         [data-theme="dark"] .todo-text {
             color: #f0f2f5;
@@ -408,15 +441,18 @@
             gap: 4px;
         }
         .todo-actions button {
-            width: 30px;
-            height: 30px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             border: none;
             background: transparent;
             color: #a6aaba;
-            font-size: 14px;
+            font-size: 16px;
             cursor: pointer;
             transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s, color 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .todo-actions .edit-btn:active {
             transform: scale(0.75);
@@ -439,6 +475,7 @@
             border-top: 1px solid #e9ecf2;
             font-size: 12px;
             color: #6c6f7e;
+            gap: 6px;
         }
         [data-theme="dark"] .footer-stats {
             border-color: #3a3a40;
@@ -446,7 +483,8 @@
         .footer-stats button {
             background: #f1f4f9;
             border: none;
-            padding: 4px 12px;
+            padding: 6px 14px;
+            min-height: 36px;
             border-radius: 30px;
             font-size: 12px;
             font-weight: 600;
@@ -474,14 +512,16 @@
             display: flex;
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border-top: 1px solid rgba(255, 255, 255, 0.5);
-            padding: 8px 0 env(safe-area-inset-bottom);
+            padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px));
             justify-content: space-around;
             z-index: 100;
             max-width: 500px;
             margin: 0 auto;
-            border-radius: 30px 30px 0 0;
+            border-radius: 24px 24px 0 0;
             transition: background 0.4s, border 0.4s;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
         }
         [data-theme="dark"] .bottom-tabs {
             background: rgba(30, 30, 35, 0.92);
@@ -490,13 +530,17 @@
         .bottom-tabs button {
             background: none;
             border: none;
-            padding: 8px 20px;
-            font-size: 14px;
+            padding: 10px 24px;
+            min-height: 44px;
+            font-size: 15px;
             font-weight: 600;
             color: #8e8ea0;
             cursor: pointer;
             border-radius: 30px;
             transition: background 0.2s, color 0.2s, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
         .bottom-tabs button:active {
             transform: scale(0.9);
@@ -522,13 +566,13 @@
         .stats-grid {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
-            gap: 8px;
+            gap: 6px;
             margin-bottom: 16px;
         }
         .stats-card {
             background: white;
-            padding: 12px 8px;
-            border-radius: 16px;
+            padding: 10px 6px;
+            border-radius: 14px;
             text-align: center;
             border: 1px solid rgba(0, 0, 0, 0.02);
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -541,7 +585,7 @@
             border-color: rgba(255, 255, 255, 0.03);
         }
         .stats-card .number {
-            font-size: 22px;
+            font-size: 20px;
             font-weight: 700;
             color: #1c1e24;
             line-height: 1.2;
@@ -575,13 +619,13 @@
         .stats-double {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            gap: 10px;
             margin-bottom: 14px;
         }
         .stats-box {
             background: white;
-            border-radius: 18px;
-            padding: 14px 12px;
+            border-radius: 16px;
+            padding: 12px 10px;
             border: 1px solid rgba(0, 0, 0, 0.02);
         }
         [data-theme="dark"] .stats-box {
@@ -623,6 +667,9 @@
             display: grid;
             grid-template-columns: repeat(7, 1fr);
             gap: 2px;
+        }
+        .calendar-grid .day {
+            min-height: 32px;
         }
         .calendar-grid .weekday {
             text-align: center;
@@ -900,13 +947,15 @@
         .modal-card input,
         .modal-card select {
             width: 100%;
-            padding: 12px 14px;
+            padding: 14px 14px;
             border-radius: 16px;
             border: 1px solid #e9ecf2;
             background: white;
-            font-size: 15px;
+            font-size: 16px;
             outline: none;
             transition: border-color 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
         }
         .modal-card input:focus,
         .modal-card select:focus {
@@ -926,13 +975,14 @@
         }
         .modal-actions button {
             flex: 1;
-            padding: 14px 0;
+            padding: 16px 0;
             border-radius: 20px;
             border: none;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
             transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            min-height: 52px;
         }
         .modal-actions button:active {
             transform: scale(0.92);
@@ -975,11 +1025,12 @@
         }
         .category-mgr .add-cat-form input {
             flex: 1;
-            padding: 10px 12px;
+            padding: 12px 14px;
             border-radius: 14px;
             border: 1px solid #e9ecf2;
             background: white;
             outline: none;
+            font-size: 16px;
         }
         [data-theme="dark"] .category-mgr .add-cat-form input {
             background: #26262b;
@@ -987,7 +1038,8 @@
             color: #f0f2f5;
         }
         .category-mgr .add-cat-form button {
-            padding: 10px 18px;
+            padding: 12px 20px;
+            min-height: 44px;
             background: #007aff;
             border: none;
             border-radius: 14px;
@@ -1001,6 +1053,101 @@
         }
         [data-theme="dark"] .category-mgr .add-cat-form button {
             background: #0a84ff;
+        }
+        /* ===== 小屏适配（< 380px） ===== */
+        @media (max-width: 380px) {
+            body {
+                padding: 8px 6px calc(70px + env(safe-area-inset-bottom, 0px));
+            }
+            .app {
+                border-radius: 22px;
+                padding: 12px 10px 16px;
+            }
+            .header h1 {
+                font-size: 19px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 5px;
+            }
+            .stats-double {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .stats-card {
+                padding: 8px 4px;
+            }
+            .stats-card .number {
+                font-size: 18px;
+            }
+            .input-area .input-group {
+                min-width: 140px;
+            }
+            .input-area input {
+                padding: 12px 12px;
+                font-size: 15px;
+            }
+            .bottom-tabs button {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+            .todo-item {
+                padding: 10px 8px 10px 12px;
+                border-radius: 14px;
+            }
+            .todo-check {
+                width: 24px;
+                height: 24px;
+                min-width: 24px;
+            }
+            .todo-text {
+                font-size: 14px;
+            }
+            .calendar-grid .day {
+                font-size: 11px;
+                min-height: 28px;
+            }
+            .modal-card {
+                padding: 20px 16px 28px;
+            }
+            .day-detail-modal .card {
+                padding: 20px 16px;
+            }
+        }
+
+        /* ===== 超小屏（< 340px） ===== */
+        @media (max-width: 340px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .bottom-tabs button {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            .category-filter button {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            .todo-meta {
+                font-size: 10px;
+                gap: 4px;
+            }
+        }
+
+        /* ===== 安全区域适配（横屏/大刘海） ===== */
+        @supports (padding: max(0px)) {
+            body {
+                padding-left: max(10px, env(safe-area-inset-left, 0px));
+                padding-right: max(10px, env(safe-area-inset-right, 0px));
+            }
+        }
+
+        /* ===== 暗色主题 theme-color ===== */
+        [data-theme="dark"] {
+            color-scheme: dark;
+        }
+        [data-theme="light"] {
+            color-scheme: light;
         }
     </style>
 </head>
